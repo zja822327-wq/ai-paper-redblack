@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red &amp; Black List</title>
+<meta name="description" content="A community-curated, evidence-backed list of AI research groups worth reading — and ones you can safely skip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker">AI research · community curated · evidence required</p>
+    <h1>The <span class="ink-red">Red</span> &amp; <span class="ink-black">Black</span> List</h1>
+    <p class="lede">Which AI labs are must-reads, and which can you skip?
+      Every entry is submitted by the community, names concrete papers, and is checked by a moderator before it appears.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="switch" role="tablist" aria-label="Choose a list">
+    <button class="switch-btn" data-list="red" role="tab">
+      <span class="switch-title">Red List</span>
+      <span class="switch-desc">Consistently excellent. Read everything they publish.</span>
+      <span class="switch-count" id="n-red">0</span>
+    </button>
+    <button class="switch-btn" data-list="black" role="tab">
+      <span class="switch-title">Black List</span>
+      <span class="switch-desc">Mostly filler, hype, slop, or unreproducible. Safe to skip.</span>
+      <span class="switch-count" id="n-black">0</span>
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search labs, people, or papers" aria-label="Search">
+      <kbd>/</kbd>
+    </div>
+    <a id="submit-btn" class="btn btn-primary" target="_blank" rel="noopener">+ Nominate a lab</a>
+  </div>
+  <div id="chips" class="chips" aria-label="Filter by reason"></div>
+
+  <section id="entries" aria-live="polite"></section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Nominate.</b> Pick a list and fill in the form: who, why, and at least one paper with a specific example.</li>
+      <li><b>Review.</b> Nominations are public GitHub issues. A moderator checks the evidence before approving.</li>
+      <li><b>Appear &amp; respond.</b> Approved entries show up here within minutes. Anyone can file an appeal with counter-evidence.</li>
+    </ol>
+    <div class="how-actions">
+      <a id="submit-red" class="btn" target="_blank" rel="noopener">Nominate for Red List</a>
+      <a id="submit-black" class="btn" target="_blank" rel="noopener">Nominate for Black List</a>
+      <a id="appeal-btn" class="btn btn-quiet" target="_blank" rel="noopener">Appeal or correct an entry</a>
+    </div>
+  </section>
+
+  <section class="rules" id="rules">
+    <h2>House rules</h2>
+    <ul>
+      <li><b>Judge the work, not the person.</b> Only public papers, code, results, and claims. No personal attacks, private information, or rumors.</li>
+      <li><b>Every nomination needs a case.</b> Link a paper and say exactly what's wrong (which claim, which table, what you got when you reproduced it) or what's great.</li>
+      <li><b>Patterns, not one-offs.</b> The Black List is for groups where <em>most</em> of the output has the same problem. One bad paper goes in as an example, not as grounds for listing.</li>
+      <li><b>Appeals are welcome.</b> Upheld appeals get entries corrected or removed.</li>
+    </ul>
+    <p class="fine">Entries reflect the opinions of community members based on public material, not the views of the maintainers.</p>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <a id="repo-link" target="_blank" rel="noopener">Source &amp; submissions on GitHub</a>
+</div></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
