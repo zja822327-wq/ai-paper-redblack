@@ -17,8 +17,10 @@ body[data-list="black"] { --accent: var(--black); --accent-tint: var(--black-tin
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans);
-  -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+button, a { touch-action: manipulation; }
 a { color: inherit; }
 .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
 
@@ -36,7 +38,7 @@ a { color: inherit; }
 .switch-btn { position: relative; text-align: left; font: inherit; color: inherit; cursor: pointer;
   background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius);
   padding: 16px 18px 16px; transition: border-color .15s, box-shadow .15s, transform .15s; }
-.switch-btn:hover { transform: translateY(-1px); }
+@media (hover: hover) { .switch-btn:hover { transform: translateY(-1px); } }
 .switch-title { display: block; font-family: var(--serif); font-size: 22px; font-weight: 700; }
 .switch-desc { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; padding-right: 36px; }
 .switch-count { position: absolute; top: 14px; right: 16px; font-family: var(--serif); font-size: 22px; color: var(--muted); }
@@ -53,7 +55,8 @@ a { color: inherit; }
 .search:focus-within { border-color: var(--accent); }
 .search svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; flex: none; }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink);
-  font: inherit; padding: 10px 0; }
+  font: inherit; font-size: 16px; padding: 10px 0; }
+.search input::-webkit-search-cancel-button { cursor: pointer; }
 kbd { font: 12px var(--sans); color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 0 6px; }
 
 .btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none;
@@ -65,7 +68,7 @@ kbd { font: 12px var(--sans); color: var(--muted); border: 1px solid var(--rule)
 .btn-quiet { background: none; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 20px; }
-.chip { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+.chip { font: inherit; font-size: 13px; padding: 6px 12px; min-height: 34px; white-space: nowrap; border-radius: 999px; cursor: pointer;
   background: none; color: var(--muted); border: 1px solid var(--rule); }
 .chip:hover { color: var(--ink); }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--paper); }
@@ -124,6 +127,17 @@ h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 14px; }
 .foot { margin-top: 64px; padding: 24px 0 40px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
 
 @media (max-width: 640px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 16px; padding: 0 16px;
+    -webkit-overflow-scrolling: touch; scroll-padding: 0 16px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; min-height: 38px; }
+  .sub-foot { gap: 0 4px; }
+  .sub-foot > span, .sub-foot > a, details.evidence summary { display: inline-flex; align-items: center; min-height: 36px; padding-right: 10px; }
+  .more { min-height: 40px; }
+  .cases a { display: block; padding: 2px 0; }
+  .card h3 { font-size: 19px; }
+  .masthead h1 { font-size: 40px; }
+  .btn { min-height: 42px; }
   .masthead { padding-top: 36px; }
   .switch { grid-template-columns: 1fr 1fr; gap: 8px; }
   .switch-desc { display: none; }
@@ -135,3 +149,11 @@ h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 14px; }
   .steps { grid-template-columns: 1fr; }
   .card { padding: 16px; }
 }
+.foot a { display: inline-block; padding: 8px 0; }
+@media (max-width: 360px) {
+  .search input::placeholder { font-size: 15px; }
+  .toolbar .btn-primary { padding: 10px 12px; }
+  .switch-btn { padding: 14px; }
+}
+.reason, .evidence-body, .cases .note, .card h3 { overflow-wrap: anywhere; }
+details.evidence { max-width: 100%; }
