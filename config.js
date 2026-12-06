@@ -2,13 +2,9 @@
 window.RB_CONFIG = {
   // GitHub repo that holds the moderation queue and data/entries.json.
   repo: "zja822327-wq/ai-paper-redblack",
-  // URL of the deployed Cloudflare Worker (see worker/README.md). Empty = submissions closed.
-  submitEndpoint: "",
-  // Optional Cloudflare Turnstile site key for bot protection. Empty = off.
-  turnstileSiteKey: "",
 };
 
-// What a nominator can flag on each paper. Keep in sync with worker/worker.js.
+// What a nominator can flag on each paper. Changing names here is fine; old entries keep their tags.
 window.RB_TAGS = {
   black: [
     ["Overclaiming / hype", "Claims in the abstract or PR go beyond what the results show"],

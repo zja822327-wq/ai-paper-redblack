@@ -1,0 +1,16 @@
+name: Nomination
+description: Filled in by the nomination form on the site. Start there.
+title: "[Nomination] "
+labels: ["submission", "pending"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Start from the form on the site:** https://zja822327-wq.github.io/ai-paper-redblack/nominate.html
+        It fills this in for you. Check the text, then click **Create**. Please keep the lines that start with `**` or `####`.
+  - type: textarea
+    id: nomination
+    attributes:
+      label: Nomination
+    validations:
+      required: true

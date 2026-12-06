@@ -1,0 +1,16 @@
+name: Appeal
+description: Filled in by the appeal form on the site. Start there.
+title: "[Appeal] "
+labels: ["appeal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Start from the form on the site:** https://zja822327-wq.github.io/ai-paper-redblack/nominate.html?appeal
+        It fills this in for you. Check the text, then click **Create**.
+  - type: textarea
+    id: appeal
+    attributes:
+      label: Appeal
+    validations:
+      required: true

@@ -1,11 +1,11 @@
-// Nomination + appeal form. Posts JSON to the Cloudflare Worker in config.js,
-// which files it into the moderation queue. No GitHub account needed.
+// Nomination + appeal form. On submit it opens a pre-filled GitHub issue
+// (issue templates nomination.yml / appeal.yml) for the nominator to post.
 (() => {
   const CFG = window.RB_CONFIG;
   const TAGS = window.RB_TAGS;
   const MAX_PAPERS = 5;
+  const MAX_URL = 7000; // stay under GitHub's URL length limit
   const DRAFT_KEY = "rb-draft-v1";
-  const started = Date.now();
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const params = new URLSearchParams(location.search);
@@ -16,50 +16,67 @@
     clear() { try { localStorage.removeItem(DRAFT_KEY); } catch {} },
   };
 
-  if (!CFG.submitEndpoint) $("#closed").hidden = false;
-
-  // ---------- Turnstile (optional) ----------
-  let tsReady = Promise.resolve();
-  const tsTokens = {};
-  function mountTurnstile(id) {
-    if (!CFG.turnstileSiteKey) return;
-    tsReady = tsReady.then(() => new Promise((res) => {
-      if (window.turnstile) return res();
-      const s = document.createElement("script");
-      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-      s.async = true; s.onload = res; document.head.appendChild(s);
-    })).then(() => window.turnstile.render(`#${id}`, {
-      sitekey: CFG.turnstileSiteKey, callback: (t) => (tsTokens[id] = t),
-    }));
-  }
-
   // ---------- Shared helpers ----------
   function setErr(form, key, msg) {
     const el = $(`.err[data-for="${key}"]`, form);
     if (el) el.textContent = msg || "";
     return !msg;
   }
-  async function post(payload) {
-    if (!CFG.submitEndpoint) throw new Error("Submissions aren't open yet.");
-    const r = await fetch(CFG.submitEndpoint, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  const KIND_TEXT = { group: "Lab / research group", person: "Individual researcher", team: "Company / industry team" };
+  // Free text: stop @mentions pinging people, and escape lines that would look like our headings.
+  const freeText = (s) => s.replace(/@/g, "@\u200b").split("\n").map((l) => l.replace(/^(\s*)#/, "$1\\#")).join("\n");
+  const oneLine = (s) => freeText(s.replace(/\s+/g, " ").trim());
+
+  function nominationText(d) {
+    const out = [
+      "<!-- Filled in by the site's form. Please keep the lines that start with ** or ####. -->",
+      `**List:** ${d.list === "red" ? "Red" : "Black"} List`,
+      `**Name:** ${oneLine(d.name)}`,
+      `**Type:** ${KIND_TEXT[d.kind]}`,
+      `**Homepage:** ${d.homepage || "-"}`,
+      "", "#### Why", freeText(d.reason),
+    ];
+    d.papers.forEach((p, i) => {
+      out.push("", `#### Paper ${i + 1}: ${oneLine(p.title)}`, `**Link:** ${p.url}`, `**Tags:** ${p.tags.join(" · ")}`, "", freeText(p.note));
     });
-    let data = {};
-    try { data = await r.json(); } catch {}
-    if (!r.ok || !data.ok) throw new Error(data.error || `Something went wrong (${r.status}). Please try again.`);
-    return data;
+    return out.join("\n");
   }
-  function showDone(data, appeal) {
-    $("#nom-form").hidden = true; $("#appeal-form").hidden = true; $("#closed").hidden = true;
+  function appealText(d) {
+    return [
+      "<!-- Filled in by the site's form. Please keep the lines that start with ** or ####. -->",
+      `**Entry:** #${d.entry}`, "", "#### What's wrong", freeText(d.argument), "", "#### Counter-evidence", freeText(d.evidence),
+    ].join("\n");
+  }
+
+  let lastText = "";
+  function openGitHub(template, field, title, text) {
+    lastText = text;
+    const enc = encodeURIComponent;
+    const base = `https://github.com/${CFG.repo}/issues/new?template=${template}&title=${enc(title)}`;
+    const full = `${base}&${field}=${enc(text)}`;
+    const tooLong = full.length > MAX_URL;
+    const url = tooLong ? base : full;
+    try { navigator.clipboard && navigator.clipboard.writeText(text).catch(() => {}); } catch {}
+    const w = window.open(url, "_blank");
+    if (w) w.opener = null;
+    return { url, tooLong, opened: !!w };
+  }
+  function showDone(info, appeal) {
+    $("#nom-form").hidden = true; $("#appeal-form").hidden = true;
     $("#done").hidden = false;
-    if (appeal) {
-      $("#done-title").textContent = "Thanks, your appeal is filed";
-      $("#done-text").textContent = "A moderator will review it against the original nomination.";
-    }
-    const link = $("#done-link");
-    if (data.issue_url) link.href = data.issue_url; else link.parentElement.hidden = true;
+    $("#done-link").href = info.url;
+    $("#done-text").innerHTML = info.opened
+      ? "We opened a pre-filled GitHub page in a new tab. Sign in if asked, check the text, and click <b>Create</b>."
+      : "Tap the button below to open the pre-filled GitHub page. Sign in if asked, check the text, and click <b>Create</b>.";
+    $("#done-paste").hidden = !info.tooLong;
+    if (appeal) $("#done-after").textContent = "Once posted, a moderator reviews your appeal against the original nomination.";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  $("#copy-text").addEventListener("click", async (e) => {
+    try { await navigator.clipboard.writeText(lastText); e.target.textContent = "Copied ✓"; }
+    catch { e.target.textContent = "Copy failed. Select the text on GitHub instead."; }
+  });
+
   const urlOk = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.includes("."); } catch { return false; } };
 
   // =================== Appeal mode ===================
@@ -70,7 +87,6 @@
     $("#nom-form").hidden = true;
     const form = $("#appeal-form");
     form.hidden = false;
-    mountTurnstile("turnstile-appeal");
     const sel = form.entry;
     sel.innerHTML = `<option value="">Loading…</option>`;
     fetch("data/entries.json", { cache: "no-store" }).then((r) => r.json()).then((d) => {
@@ -88,16 +104,8 @@
         setErr(form, "evidence", form.evidence.value.trim() ? "" : "Add at least one piece of evidence."),
       ].every(Boolean);
       if (!ok) return $(".err:not(:empty)", form)?.scrollIntoView({ block: "center", behavior: "smooth" });
-      const btn = $("button[type=submit]", form); btn.disabled = true; btn.textContent = "Submitting…";
-      try {
-        showDone(await post({
-          type: "appeal", entry: Number(sel.value), argument: form.argument.value.trim(),
-          evidence: form.evidence.value.trim(), website: form.website.value,
-          elapsed: Date.now() - started, turnstile: tsTokens["turnstile-appeal"] || "",
-        }), true);
-      } catch (err) {
-        $("#appeal-err").textContent = err.message; btn.disabled = false; btn.textContent = "Submit appeal";
-      }
+      const d = { entry: Number(sel.value), argument: form.argument.value.trim(), evidence: form.evidence.value.trim() };
+      showDone(openGitHub("appeal.yml", "appeal", `[Appeal] #${d.entry}`, appealText(d)), true);
     });
     return;
   }
@@ -106,7 +114,6 @@
   const form = $("#nom-form");
   const papersEl = $("#papers");
   const tpl = $("#paper-tpl");
-  mountTurnstile("turnstile");
 
   const currentList = () => form.list.value || "";
 
@@ -267,19 +274,8 @@
     if (!validate(d)) {
       return $(".err:not(:empty)", form)?.closest(".step")?.scrollIntoView({ block: "start", behavior: "smooth" });
     }
-    const btn = $("#submit"); btn.disabled = true; btn.textContent = "Submitting…";
-    $("#submit-err").textContent = "";
-    try {
-      const res = await post({
-        type: "nomination", ...d, website: form.website.value,
-        elapsed: Date.now() - started, turnstile: tsTokens["turnstile"] || "",
-      });
-      store.clear();
-      showDone(res, false);
-    } catch (err) {
-      $("#submit-err").textContent = err.message;
-      btn.disabled = false; btn.textContent = "Submit nomination";
-    }
+    const title = `[${d.list === "red" ? "Red" : "Black"}] ${d.name}`.slice(0, 200);
+    showDone(openGitHub("nomination.yml", "nomination", title, nominationText(d)), false);
   });
 
   // ---------- Init ----------

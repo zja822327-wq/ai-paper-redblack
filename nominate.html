@@ -18,15 +18,11 @@
   <div class="wrap narrow">
     <a href="./" class="back">← Back to the list</a>
     <h1 id="page-title">Nominate a lab</h1>
-    <p class="lede" id="page-lede">No account needed. Your nomination is reviewed by a moderator before it appears, and your identity is never recorded.</p>
+    <p class="lede" id="page-lede">Fill this in, then post it on GitHub in one click (you'll need a free GitHub account). A moderator checks the evidence before it appears on the list.</p>
   </div>
 </header>
 
 <main class="wrap narrow">
-  <div id="closed" class="notice" hidden>
-    Submissions aren't open yet. Please check back soon.
-  </div>
-
   <!-- ===================== Nomination ===================== -->
   <form id="nom-form" novalidate>
     <section class="step">
@@ -93,10 +89,8 @@
         <span>This is based on public, verifiable material and is accurate to the best of my knowledge. It contains no personal attacks, private information, or rumors.</span>
       </label>
       <p class="err" data-for="pledge"></p>
-      <!-- Honeypot: humans never see or fill this. -->
-      <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
-      <div id="turnstile"></div>
-      <button type="submit" class="btn btn-primary btn-big" id="submit">Submit nomination</button>
+      <button type="submit" class="btn btn-primary btn-big" id="submit">Continue to GitHub →</button>
+      <p class="hint" style="text-align:center">Opens a pre-filled GitHub issue in a new tab. Your GitHub username will be shown on it.</p>
       <p class="err" id="submit-err"></p>
     </section>
   </form>
@@ -125,21 +119,23 @@
       <p class="err" data-for="evidence"></p>
     </section>
     <section class="step">
-      <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
-      <div id="turnstile-appeal"></div>
-      <button type="submit" class="btn btn-primary btn-big">Submit appeal</button>
+      <button type="submit" class="btn btn-primary btn-big">Continue to GitHub →</button>
       <p class="err" id="appeal-err"></p>
     </section>
   </form>
 
   <div id="done" class="done" hidden>
-    <div class="done-mark">✓</div>
-    <h2 id="done-title">Thanks, it's in the queue</h2>
-    <p id="done-text">A moderator will check the evidence. If approved, it appears on the list within minutes.</p>
-    <p><a id="done-link" target="_blank" rel="noopener">Follow the review publicly</a></p>
+    <div class="done-mark">↗</div>
+    <h2 id="done-title">Last step: post it on GitHub</h2>
+    <p id="done-text"></p>
+    <p id="done-paste" class="notice" hidden>Your text was too long to pre-fill, so we copied it. Paste it into the empty box on GitHub.</p>
     <div class="how-actions" style="justify-content:center">
-      <a href="./" class="btn">Back to the list</a>
-      <a href="nominate.html" class="btn btn-quiet" id="another">Nominate another</a>
+      <a id="done-link" class="btn btn-primary" target="_blank" rel="noopener">Open GitHub page</a>
+      <button type="button" class="btn" id="copy-text">Copy the text</button>
+    </div>
+    <p class="fine" id="done-after">Once posted, a moderator checks the evidence. If approved, it appears on the list within minutes.</p>
+    <div class="how-actions" style="justify-content:center">
+      <a href="./" class="btn btn-quiet">Back to the list</a>
     </div>
   </div>
 </main>

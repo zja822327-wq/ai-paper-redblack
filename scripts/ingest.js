@@ -3,8 +3,8 @@
 //   label "approved"  -> read the nomination data and add (or replace) the entry
 //   label "contested" -> mark the entry as under appeal (unlabel clears it)
 //   label "removed"   -> hide the entry from the site (kept in JSON for the record)
-// Nomination issues are filed by the Cloudflare Worker (worker/worker.js), which embeds
-// the structured submission as base64 JSON in an <!-- rb-data:... --> comment.
+// Nomination issues come from the site's form via the nomination.yml issue template; the body
+// is readable Markdown with **List:** / **Name:** / #### Why / #### Paper N: lines, parsed below.
 // On validation failure writes the reason to ingest_error.txt and exits 1.
 const fs = require("fs");
 const path = require("path");
@@ -23,30 +23,49 @@ function fail(msg) {
 
 const isUrl = (u) => /^https?:\/\/[^\s]+\.[^\s]+/.test(u || "");
 
+const KINDS = { "Lab / research group": "group", "Individual researcher": "person", "Company / industry team": "team" };
+// Undo the form's escaping of leading "#" and zero-width spaces after "@".
+const unesc = (s) => (s || "").replace(/​/g, "").split("\n").map((l) => l.replace(/^(\s*)\\#/, "$1#")).join("\n").trim();
+
 function readPayload(body) {
-  const all = [...(body || "").matchAll(/<!--\s*rb-data:([A-Za-z0-9+/=]+)\s*-->/g)];
-  if (!all.length) fail("This issue has no nomination data. Only nominations submitted through the site can be approved.");
-  try {
-    return JSON.parse(Buffer.from(all[all.length - 1][1], "base64").toString("utf8"));
-  } catch {
-    fail("The nomination data in this issue is corrupted.");
+  const text = (body || "").replace(/\r/g, "").replace(/<!--[\s\S]*?-->/g, "");
+  const field = (k) => ((text.match(new RegExp(`^\\*\\*${k}:\\*\\*[ \\t]*(.*)$`, "m")) || [])[1] || "").trim();
+  const listRaw = field("List");
+  const list = /^red/i.test(listRaw) ? "red" : /^black/i.test(listRaw) ? "black" : "";
+  let reason = "";
+  const papers = [];
+  for (const part of text.split(/^####[ \t]+/m).slice(1)) {
+    const nl = part.indexOf("\n");
+    const head = (nl < 0 ? part : part.slice(0, nl)).trim();
+    const rest = nl < 0 ? "" : part.slice(nl + 1);
+    if (/^Why$/i.test(head)) { reason = unesc(rest); continue; }
+    const m = head.match(/^Paper\s+\d+:\s*(.*)$/i);
+    if (!m) continue;
+    let url = "", tags = [];
+    const noteLines = [];
+    for (const l of rest.split("\n")) {
+      const lm = l.match(/^\*\*Link:\*\*\s*(\S+)/);
+      if (lm && !url) { url = lm[1]; continue; }
+      const tm = l.match(/^\*\*Tags:\*\*\s*(.*)$/);
+      if (tm && !tags.length) { tags = tm[1].split("·").map((t) => t.trim()).filter((t) => t && t.length <= 40).slice(0, 8); continue; }
+      noteLines.push(l);
+    }
+    papers.push({ title: unesc(m[1]), url, tags, note: unesc(noteLines.join("\n")) });
   }
+  const homepage = field("Homepage");
+  return { list, name: unesc(field("Name")), kind: KINDS[field("Type")] || "group", homepage: homepage === "-" ? "" : homepage, reason, papers };
 }
 
 function buildEntry() {
-  // Site submissions are filed with the repo owner's token, so anything else is not from the form.
-  const owner = process.env.GITHUB_REPOSITORY_OWNER;
-  if (owner && issue.user?.login !== owner) {
-    fail(`Only nominations filed through the site (by @${owner}'s worker) can be approved.`);
-  }
   const d = readPayload(issue.body);
   const problems = [];
-  if (d.list !== "red" && d.list !== "black") problems.push("Unknown list.");
-  if (!d.name) problems.push("Missing name.");
-  if ((d.reason || "").length < 40) problems.push("Reason is too short.");
+  if (d.list !== "red" && d.list !== "black") problems.push("The **List:** line must say Red List or Black List.");
+  if (!d.name) problems.push("The **Name:** line is empty.");
+  if ((d.reason || "").length < 40) problems.push("The #### Why section is missing or shorter than 40 characters.");
   const papers = (d.papers || []).filter((p) => isUrl(p.url));
-  if (!papers.length) problems.push("No paper with a valid link.");
-  if (problems.length) fail("This nomination couldn't be added:\n- " + problems.join("\n- "));
+  if (!papers.length) problems.push("No #### Paper section with a valid **Link:** line.");
+  if (problems.length) fail("This nomination couldn't be added:\n- " + problems.join("\n- ") +
+    "\n\nPlease edit the issue to fix it (or resubmit from the site's form), and a moderator will re-approve.");
 
   const categories = [...new Set(papers.flatMap((p) => p.tags || []))].filter((t) => t !== "Other");
   return {
