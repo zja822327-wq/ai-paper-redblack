@@ -1,0 +1,31 @@
+// Site configuration shared by index.html and nominate.html.
+window.RB_CONFIG = {
+  // GitHub repo that holds the moderation queue and data/entries.json.
+  repo: "zja822327-wq/ai-paper-redblack",
+  // URL of the deployed Cloudflare Worker (see worker/README.md). Empty = submissions closed.
+  submitEndpoint: "",
+  // Optional Cloudflare Turnstile site key for bot protection. Empty = off.
+  turnstileSiteKey: "",
+};
+
+// What a nominator can flag on each paper. Keep in sync with worker/worker.js.
+window.RB_TAGS = {
+  black: [
+    ["Overclaiming / hype", "Claims in the abstract or PR go beyond what the results show"],
+    ["Not reproducible", "Official code or a faithful reimplementation doesn't match the reported numbers"],
+    ["Cherry-picked comparison", "Selective settings, seeds, or examples that flatter the method"],
+    ["Missing or weak baselines", "Obvious baselines left out, or run with untuned / outdated configs"],
+    ["Test-set leakage", "Evaluation data overlaps with training or tuning data"],
+    ["Incremental / low novelty", "A minor tweak dressed up as a new method"],
+    ["AI-generated slop", "Text, figures, or experiments that look mass-produced with little care"],
+    ["Other", "Explain in the description"],
+  ],
+  red: [
+    ["Deep insight", "Changes how you think about the problem"],
+    ["Rigorous experiments", "Careful ablations, honest baselines, error bars"],
+    ["Fully reproducible", "Code, data, and details are complete and work"],
+    ["Field-defining idea", "Others now build on it"],
+    ["Exceptionally clear", "A pleasure to read; explains why, not just what"],
+    ["Other", "Explain in the description"],
+  ],
+};

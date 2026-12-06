@@ -1,27 +1,14 @@
 // Red & Black List: static front end. Data lives in data/entries.json,
 // which the GitHub Action updates when a moderator labels an issue.
 
-// Set this if the site is NOT served from <owner>.github.io/<repo>/ (e.g. a custom domain).
-const REPO_OVERRIDE = "zja822327-wq/ai-paper-redblack";
-
-function detectRepo() {
-  if (REPO_OVERRIDE) return REPO_OVERRIDE;
-  const h = location.hostname;
-  if (h.endsWith(".github.io")) {
-    const owner = h.replace(/\.github\.io$/, "");
-    const repo = location.pathname.split("/").filter(Boolean)[0] || `${owner}.github.io`;
-    return `${owner}/${repo}`;
-  }
-  return "OWNER/ai-paper-redblack";
-}
-const REPO = detectRepo();
-const GH = `https://github.com/${REPO}`;
-const formUrl = (list) => `${GH}/issues/new?template=${list}.yml`;
+const CFG = window.RB_CONFIG;
+const GH = `https://github.com/${CFG.repo}`;
+const formUrl = (list) => `nominate.html?list=${list}`;
 
 const $ = (id) => document.getElementById(id);
 $("submit-red").href = formUrl("red");
 $("submit-black").href = formUrl("black");
-$("appeal-btn").href = `${GH}/issues/new?template=appeal.yml`;
+$("appeal-btn").href = "nominate.html?appeal";
 $("repo-link").href = GH;
 
 const KIND = { group: "Lab / research group", person: "Individual researcher", team: "Company / industry team" };
@@ -89,8 +76,9 @@ function renderSub(s) {
   const cases = (s.cases || []).map((c) => {
     const u = safeUrl(c.url);
     const t = esc(c.title || c.url);
+    const tags = (c.tags || []).length ? `<div class="case-tags">${c.tags.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : "";
     return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${t}</a>` : t}` +
-      (c.note ? `<span class="note">${esc(c.note)}</span>` : "") + `</li>`;
+      tags + (c.note ? `<span class="note">${esc(c.note)}</span>` : "") + `</li>`;
   }).join("");
   const ev = s.evidence
     ? `<details class="evidence"><summary>Additional evidence</summary><div class="evidence-body">${linkify(s.evidence)}</div></details>` : "";
@@ -99,7 +87,8 @@ function renderSub(s) {
     <ul class="cases">${cases}</ul>
     <div class="sub-foot">
       <span>Added ${esc(fmtDate(s.approved_at))}</span>
-      <a href="${esc(safeUrl(s.issue_url))}" target="_blank" rel="noopener">Discussion #${esc(s.id)}</a>
+      <a href="${esc(safeUrl(s.issue_url))}" target="_blank" rel="noopener">Review #${esc(s.id)}</a>
+      <a class="dispute" href="nominate.html?appeal=${esc(s.id)}">Dispute</a>
       ${ev}
     </div>
   </div>`;
@@ -155,7 +144,7 @@ function render() {
   const root = $("entries");
   if (!inList.length) {
     root.innerHTML = `<div class="empty"><p>Nobody is on the ${state.list === "red" ? "Red" : "Black"} List yet.</p>
-      <a class="btn btn-primary" href="${formUrl(state.list)}" target="_blank" rel="noopener">Be the first to nominate</a></div>`;
+      <a class="btn btn-primary" href="${formUrl(state.list)}">Be the first to nominate</a></div>`;
   } else if (!shown.length) {
     root.innerHTML = `<div class="empty"><p>No entries match your search.</p>
       <button class="btn" id="clear">Clear filters</button></div>`;

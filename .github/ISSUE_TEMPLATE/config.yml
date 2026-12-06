@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Nominate a lab
+    url: https://zja822327-wq.github.io/ai-paper-redblack/nominate.html
+    about: Nominations are submitted through the site. No GitHub account needed.
+  - name: Appeal an entry
+    url: https://zja822327-wq.github.io/ai-paper-redblack/nominate.html?appeal
+    about: Dispute or correct a listed entry.

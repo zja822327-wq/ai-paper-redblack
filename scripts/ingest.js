@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Turns a labeled submission issue into / updates an entry in data/entries.json.
-//   label "approved"  -> parse the issue form and add (or replace) the entry
-//   label "contested" -> mark the entry as having an open appeal (unlabel clears it)
+// Turns a labeled nomination issue into / updates an entry in data/entries.json.
+//   label "approved"  -> read the nomination data and add (or replace) the entry
+//   label "contested" -> mark the entry as under appeal (unlabel clears it)
 //   label "removed"   -> hide the entry from the site (kept in JSON for the record)
+// Nomination issues are filed by the Cloudflare Worker (worker/worker.js), which embeds
+// the structured submission as base64 JSON in an <!-- rb-data:... --> comment.
 // On validation failure writes the reason to ingest_error.txt and exits 1.
 const fs = require("fs");
 const path = require("path");
@@ -19,68 +21,48 @@ function fail(msg) {
   process.exit(1);
 }
 
-// Issue forms render as "### <label>\n\n<value>" blocks.
-function parseSections(body) {
-  const out = {};
-  let cur = null;
-  for (const line of (body || "").replace(/\r/g, "").split("\n")) {
-    const m = line.match(/^###\s+(.+?)\s*$/);
-    if (m) { cur = m[1]; out[cur] = []; continue; }
-    if (cur) out[cur].push(line);
+const isUrl = (u) => /^https?:\/\/[^\s]+\.[^\s]+/.test(u || "");
+
+function readPayload(body) {
+  const all = [...(body || "").matchAll(/<!--\s*rb-data:([A-Za-z0-9+/=]+)\s*-->/g)];
+  if (!all.length) fail("This issue has no nomination data. Only nominations submitted through the site can be approved.");
+  try {
+    return JSON.parse(Buffer.from(all[all.length - 1][1], "base64").toString("utf8"));
+  } catch {
+    fail("The nomination data in this issue is corrupted.");
   }
-  for (const k of Object.keys(out)) {
-    const v = out[k].join("\n").trim();
-    out[k] = v === "_No response_" ? "" : v;
-  }
-  return out;
-}
-
-const checked = (s) => (s || "").split("\n")
-  .map((l) => l.match(/^\s*-\s*\[[xX]\]\s+(.+?)\s*$/)).filter(Boolean).map((m) => m[1]);
-
-const URL_RE = /https?:\/\/[^\s|<>"')]+/;
-
-function parseCases(s) {
-  return (s || "").split("\n").map((l) => l.trim()).filter(Boolean).map((line) => {
-    const url = (line.match(URL_RE) || [""])[0];
-    const parts = line.split("|").map((p) => p.trim());
-    let title = "", note = "";
-    if (parts.length >= 3) { title = parts[0]; note = parts.slice(2).join(" | "); }
-    else if (parts.length === 2) { title = parts[0].includes(url) && url ? "" : parts[0]; note = parts[1].includes(url) && url ? "" : parts[1]; }
-    else { title = line.replace(url, "").trim(); }
-    return { title: title.replace(URL_RE, "").trim() || url, url, note };
-  });
 }
 
 function buildEntry() {
-  const f = parseSections(issue.body);
-  const labels = (issue.labels || []).map((l) => l.name);
-  const list = labels.includes("red-list") ? "red" : labels.includes("black-list") ? "black" : "";
-  const kind = { "Lab / research group": "group", "Individual researcher": "person", "Company / industry team": "team" }[f["Target type"]] || "group";
-  const name = (f["Target name"] || "").trim();
-  const reason = (f["Why it belongs on this list"] || "").trim();
-  const cases = parseCases(f["Example papers"]);
-  const categories = checked(f["Reasons"]).map((c) => c.replace(/\s*\(explain below\)$/, ""));
-  const homepage = (f["Homepage"] || "").match(URL_RE)?.[0] || "";
-
+  // Site submissions are filed with the repo owner's token, so anything else is not from the form.
+  const owner = process.env.GITHUB_REPOSITORY_OWNER;
+  if (owner && issue.user?.login !== owner) {
+    fail(`Only nominations filed through the site (by @${owner}'s worker) can be approved.`);
+  }
+  const d = readPayload(issue.body);
   const problems = [];
-  if (!list) problems.push("The issue needs a `red-list` or `black-list` label.");
-  if (!name) problems.push("Target name is missing.");
-  if (reason.length < 40) problems.push("The reason is too short (at least 40 characters).");
-  if (!cases.some((c) => c.url)) problems.push("Example papers must include at least one http(s) link.");
-  if (!categories.length) problems.push("Pick at least one reason.");
-  if (checked(f["Confirmation"]).length < 3) problems.push("All confirmation boxes must be ticked.");
-  if (problems.length) fail("This nomination couldn't be added:\n- " + problems.join("\n- ") +
-    "\n\nPlease edit the issue to fix it; a moderator will re-approve.");
+  if (d.list !== "red" && d.list !== "black") problems.push("Unknown list.");
+  if (!d.name) problems.push("Missing name.");
+  if ((d.reason || "").length < 40) problems.push("Reason is too short.");
+  const papers = (d.papers || []).filter((p) => isUrl(p.url));
+  if (!papers.length) problems.push("No paper with a valid link.");
+  if (problems.length) fail("This nomination couldn't be added:\n- " + problems.join("\n- "));
 
+  const categories = [...new Set(papers.flatMap((p) => p.tags || []))].filter((t) => t !== "Other");
   return {
     id: issue.number,
-    list, kind, name, homepage, categories, reason, cases,
-    evidence: (f["Additional evidence"] || "").trim(),
+    list: d.list,
+    kind: d.kind || "group",
+    name: d.name,
+    homepage: isUrl(d.homepage) ? d.homepage : "",
+    categories: categories.length ? categories : ["Other"],
+    reason: d.reason,
+    cases: papers.map((p) => ({ title: p.title || p.url, url: p.url, tags: p.tags || [], note: p.note || "" })),
+    evidence: "",
     issue_url: issue.html_url,
     submitted_at: issue.created_at,
     approved_at: new Date().toISOString(),
-    contested: labels.includes("contested"),
+    contested: (issue.labels || []).some((l) => l.name === "contested"),
   };
 }
 

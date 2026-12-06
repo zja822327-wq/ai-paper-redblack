@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<title>Nominate · Red &amp; Black List</title>
+<meta name="description" content="Nominate an AI lab for the Red or Black List. No account needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="form-page">
+
+<header class="form-top">
+  <div class="wrap narrow">
+    <a href="./" class="back">← Back to the list</a>
+    <h1 id="page-title">Nominate a lab</h1>
+    <p class="lede" id="page-lede">No account needed. Your nomination is reviewed by a moderator before it appears, and your identity is never recorded.</p>
+  </div>
+</header>
+
+<main class="wrap narrow">
+  <div id="closed" class="notice" hidden>
+    Submissions aren't open yet. Please check back soon.
+  </div>
+
+  <!-- ===================== Nomination ===================== -->
+  <form id="nom-form" novalidate>
+    <section class="step">
+      <h2><span class="num">1</span> Which list?</h2>
+      <div class="list-pick" role="radiogroup" aria-label="List">
+        <label class="pick pick-red">
+          <input type="radio" name="list" value="red" required>
+          <span class="pick-title">Red List</span>
+          <span class="pick-desc">Consistently excellent. Everything they publish is worth reading.</span>
+        </label>
+        <label class="pick pick-black">
+          <input type="radio" name="list" value="black" required>
+          <span class="pick-title">Black List</span>
+          <span class="pick-desc">Most of their output is hype, filler, slop, or unreproducible.</span>
+        </label>
+      </div>
+      <p class="err" data-for="list"></p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span> Who?</h2>
+      <label class="field">
+        <span class="label">Lab, group, or researcher</span>
+        <input name="name" maxlength="120" autocomplete="off" placeholder="e.g. Example Lab, Example University" required>
+        <span class="hint" id="name-hint"></span>
+      </label>
+      <div class="field">
+        <span class="label">This is a…</span>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="kind" value="group" checked><span>Lab / group</span></label>
+          <label><input type="radio" name="kind" value="person"><span>Researcher</span></label>
+          <label><input type="radio" name="kind" value="team"><span>Company team</span></label>
+        </div>
+      </div>
+      <label class="field">
+        <span class="label">Homepage <em>optional</em></span>
+        <input name="homepage" type="url" inputmode="url" maxlength="300" placeholder="https://">
+      </label>
+      <p class="err" data-for="name"></p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span> Why?</h2>
+      <label class="field">
+        <span class="label" id="reason-label">What's the pattern across their work?</span>
+        <textarea name="reason" rows="4" maxlength="2000" required></textarea>
+        <span class="hint"><span id="reason-count">0</span> / 40 characters minimum</span>
+      </label>
+      <p class="err" data-for="reason"></p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span> Example papers</h2>
+      <p class="step-intro" id="papers-intro">Add at least one paper. Be specific: name the claim, table, or result.</p>
+      <div id="papers"></div>
+      <button type="button" class="btn add-paper" id="add-paper">+ Add another paper</button>
+      <p class="err" data-for="papers"></p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">5</span> Submit</h2>
+      <label class="check">
+        <input type="checkbox" name="pledge" required>
+        <span>This is based on public, verifiable material and is accurate to the best of my knowledge. It contains no personal attacks, private information, or rumors.</span>
+      </label>
+      <p class="err" data-for="pledge"></p>
+      <!-- Honeypot: humans never see or fill this. -->
+      <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <div id="turnstile"></div>
+      <button type="submit" class="btn btn-primary btn-big" id="submit">Submit nomination</button>
+      <p class="err" id="submit-err"></p>
+    </section>
+  </form>
+
+  <!-- ===================== Appeal ===================== -->
+  <form id="appeal-form" novalidate hidden>
+    <section class="step">
+      <h2><span class="num">1</span> Which entry?</h2>
+      <label class="field">
+        <span class="label">Entry</span>
+        <select name="entry" required></select>
+      </label>
+      <p class="err" data-for="entry"></p>
+    </section>
+    <section class="step">
+      <h2><span class="num">2</span> What's wrong with it?</h2>
+      <label class="field">
+        <span class="label">Which statement is inaccurate, and why?</span>
+        <textarea name="argument" rows="5" maxlength="3000" required></textarea>
+      </label>
+      <p class="err" data-for="argument"></p>
+      <label class="field">
+        <span class="label">Counter-evidence</span>
+        <textarea name="evidence" rows="3" maxlength="2000" placeholder="Links to reproduction code and results, errata, author responses, updated paper versions…" required></textarea>
+      </label>
+      <p class="err" data-for="evidence"></p>
+    </section>
+    <section class="step">
+      <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+      <div id="turnstile-appeal"></div>
+      <button type="submit" class="btn btn-primary btn-big">Submit appeal</button>
+      <p class="err" id="appeal-err"></p>
+    </section>
+  </form>
+
+  <div id="done" class="done" hidden>
+    <div class="done-mark">✓</div>
+    <h2 id="done-title">Thanks, it's in the queue</h2>
+    <p id="done-text">A moderator will check the evidence. If approved, it appears on the list within minutes.</p>
+    <p><a id="done-link" target="_blank" rel="noopener">Follow the review publicly</a></p>
+    <div class="how-actions" style="justify-content:center">
+      <a href="./" class="btn">Back to the list</a>
+      <a href="nominate.html" class="btn btn-quiet" id="another">Nominate another</a>
+    </div>
+  </div>
+</main>
+
+<template id="paper-tpl">
+  <fieldset class="paper">
+    <legend>Paper <span class="paper-n"></span></legend>
+    <button type="button" class="remove" aria-label="Remove this paper">Remove</button>
+    <label class="field">
+      <span class="label">Link</span>
+      <input name="url" type="url" inputmode="url" maxlength="300" placeholder="https://arxiv.org/abs/…" required>
+    </label>
+    <label class="field">
+      <span class="label">Title</span>
+      <input name="title" maxlength="300" placeholder="Paper title" required>
+    </label>
+    <div class="field">
+      <span class="label tags-label">What's wrong with it?</span>
+      <div class="tag-pick"></div>
+      <span class="hint tag-hint"></span>
+    </div>
+    <label class="field">
+      <span class="label">Describe it</span>
+      <textarea name="note" rows="3" maxlength="1500" required></textarea>
+    </label>
+  </fieldset>
+</template>
+
+<script src="config.js"></script>
+<script src="nominate.js"></script>
+</body>
+</html>
