@@ -1,0 +1,28 @@
+name: Set up labels
+
+on:
+  push:
+    paths: [".github/workflows/labels.yml"]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Create or update labels
+        run: |
+          mk() { gh label create "$1" --color "$2" --description "$3" --force; }
+          mk submission  6f685f "A nomination (added by the form)"
+          mk red-list    b3261e "Nominated for the Red List (added by the form)"
+          mk black-list  22201d "Nominated for the Black List (added by the form)"
+          mk pending     e3b341 "Waiting for moderator review"
+          mk appeal      b7791f "Appeal or correction request"
+          mk approved    2da44e "Moderator: publish this nomination"
+          mk contested   d4a72c "Moderator: show 'Under appeal' on the entry"
+          mk removed     8c959f "Moderator: hide this entry from the site"
