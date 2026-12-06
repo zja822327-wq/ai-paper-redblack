@@ -2,7 +2,13 @@
 window.RB_CONFIG = {
   // GitHub repo that holds the moderation queue and data/entries.json.
   repo: "zja822327-wq/ai-paper-redblack",
+  // Anonymous submission endpoint (Netlify function, see netlify/README.md).
+  // Empty = the form falls back to opening a pre-filled GitHub issue under the nominator's account.
+  submitEndpoint: "",
 };
+
+// Names that differ only in case, punctuation, or spacing count as the same target.
+window.RB_NAMEKEY = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 // What a nominator can flag on each paper. Changing names here is fine; old entries keep their tags.
 window.RB_TAGS = {

@@ -1,7 +1,7 @@
 # The Red & Black List
 
 A community-curated, evidence-backed list of AI research groups: the ones worth reading, and the ones you can skip.
-A fully static site on GitHub Pages. No server, no cost.
+A static site on GitHub Pages, plus a tiny Netlify Function for anonymous submissions. Both free.
 
 - **Red List**: groups that consistently produce high-quality, insightful work. Read what they publish.
 - **Black List**: groups whose output is mostly filler, hype, AI slop, or unreproducible. Safe to skip.
@@ -9,8 +9,9 @@ A fully static site on GitHub Pages. No server, no cost.
 ## How it works
 
 ```
-Visitor fills in nominate.html
-  → the form opens a pre-filled GitHub issue (nomination.yml); they click Create
+Visitor fills in nominate.html (no account needed)
+  → Netlify Function files it as an issue in this repo (netlify/)
+    (if submitEndpoint in config.js is empty: the form opens a pre-filled GitHub issue instead)
   → moderator checks the evidence and adds the `approved` label
   → Action runs scripts/ingest.js, updates data/entries.json, closes the issue
   → GitHub Pages rebuilds; the entry is live
@@ -32,9 +33,10 @@ Multiple nominations for the same name are merged into one card.
 1. **Settings → Pages**: Source *Deploy from a branch*, branch `main`, folder `/ (root)`.
 2. **Settings → Actions → General → Workflow permissions**: *Read and write permissions*.
 3. **Labels** are created by `.github/workflows/labels.yml`.
+4. **Anonymous submissions**: see [netlify/README.md](netlify/README.md).
 
 The site is served at `https://zja822327-wq.github.io/ai-paper-redblack/`.
-The repo name and the paper tags live in `config.js`.
+The repo name, submission endpoint, and paper tags live in `config.js`. Names that differ only in case, punctuation, or spacing are grouped into one card.
 
 ## Local preview
 
@@ -46,5 +48,5 @@ Then open http://localhost:8000.
 
 ## Notes
 
-- Nominators need a GitHub account, and their username is visible on the public issue. For anonymous nominations, a small serverless function (e.g. Netlify) could file issues instead.
+- Anonymous nominations are filed by the maintainer's token, so the issue author is always the repo owner; the issue says it came from the form. With the GitHub fallback, the nominator's username is visible.
 - Review Black List nominations carefully. Wrong or unsupported accusations do real harm to the people named and can create legal risk for the maintainers.

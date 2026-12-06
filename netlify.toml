@@ -1,0 +1,9 @@
+# Netlify hosts only the anonymous submission function; the site itself is on GitHub Pages.
+[build]
+  publish = "netlify/public"
+  command = "echo 'no build step'"
+  ignore = "bash netlify/ignore-build.sh"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

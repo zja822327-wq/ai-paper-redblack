@@ -25,7 +25,8 @@ const isUrl = (u) => /^https?:\/\/[^\s]+\.[^\s]+/.test(u || "");
 
 const KINDS = { "Lab / research group": "group", "Individual researcher": "person", "Company / industry team": "team" };
 // Undo the form's escaping of leading "#" and zero-width spaces after "@".
-const unesc = (s) => (s || "").replace(/​/g, "").split("\n").map((l) => l.replace(/^(\s*)\\#/, "$1#")).join("\n").trim();
+const unesc = (s) => (s || "").replace(/\u200b/g, "").split("\n")
+  .map((l) => l.replace(/^(\s*)\\#/, "$1#").replace(/^(\s*)\\\*\\\*(\w+):\\\*\\\*/, "$1**$2:**")).join("\n").trim();
 
 function readPayload(body) {
   const text = (body || "").replace(/\r/g, "").replace(/<!--[\s\S]*?-->/g, "");

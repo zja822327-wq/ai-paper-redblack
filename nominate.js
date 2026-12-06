@@ -1,11 +1,14 @@
-// Nomination + appeal form. On submit it opens a pre-filled GitHub issue
-// (issue templates nomination.yml / appeal.yml) for the nominator to post.
+// Nomination + appeal form. If config.submitEndpoint is set, posts anonymously to the
+// Netlify function, which files the issue. Otherwise opens a pre-filled GitHub issue
+// (templates nomination.yml / appeal.yml) for the nominator to post under their account.
 (() => {
   const CFG = window.RB_CONFIG;
   const TAGS = window.RB_TAGS;
   const MAX_PAPERS = 5;
   const MAX_URL = 7000; // stay under GitHub's URL length limit
   const DRAFT_KEY = "rb-draft-v1";
+  const started = Date.now();
+  const ANON = !!CFG.submitEndpoint;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const params = new URLSearchParams(location.search);
@@ -24,7 +27,8 @@
   }
   const KIND_TEXT = { group: "Lab / research group", person: "Individual researcher", team: "Company / industry team" };
   // Free text: stop @mentions pinging people, and escape lines that would look like our headings.
-  const freeText = (s) => s.replace(/@/g, "@\u200b").split("\n").map((l) => l.replace(/^(\s*)#/, "$1\\#")).join("\n");
+  const freeText = (s) => s.replace(/@/g, "@\u200b").replace(/<!--|-->/g, "").split("\n")
+    .map((l) => l.replace(/^(\s*)#/, "$1\\#").replace(/^(\s*)\*\*(List|Name|Type|Homepage|Link|Tags|Entry):\*\*/i, "$1\\*\\*$2:\\*\\*")).join("\n");
   const oneLine = (s) => freeText(s.replace(/\s+/g, " ").trim());
 
   function nominationText(d) {
@@ -61,6 +65,42 @@
     if (w) w.opener = null;
     return { url, tooLong, opened: !!w };
   }
+  async function post(payload) {
+    const r = await fetch(CFG.submitEndpoint, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, elapsed: Date.now() - started }),
+    });
+    let data = {};
+    try { data = await r.json(); } catch {}
+    if (!r.ok || !data.ok) throw new Error(data.error || `Something went wrong (${r.status}). Please try again.`);
+    return data;
+  }
+  function showFiled(data, appeal) {
+    $("#nom-form").hidden = true; $("#appeal-form").hidden = true;
+    $("#done").hidden = false;
+    $(".done-mark").textContent = "✓";
+    $("#done-title").textContent = appeal ? "Thanks, your appeal is filed" : "Thanks, it's in the queue";
+    $("#done-text").textContent = appeal
+      ? "A moderator will review it against the original nomination."
+      : "A moderator will check the evidence. If approved, it appears on the list within minutes.";
+    $("#copy-text").hidden = true;
+    $("#done-after").hidden = true;
+    const link = $("#done-link");
+    if (data.issue_url) { link.href = data.issue_url; link.textContent = "Follow the review"; link.classList.remove("btn-primary"); }
+    else link.hidden = true;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  async function submitAnon(btn, label, payload, appeal, errEl) {
+    btn.disabled = true; btn.textContent = "Submitting…"; errEl.textContent = "";
+    try { showFiled(await post(payload), appeal); return true; }
+    catch (err) { errEl.textContent = err.message; btn.disabled = false; btn.textContent = label; return false; }
+  }
+  if (ANON) {
+    $("#page-lede").textContent = "No account needed, and we don't record who you are. A moderator checks the evidence before anything appears on the list.";
+    $$("button[type=submit]").forEach((b) => (b.textContent = b.closest("#appeal-form") ? "Submit appeal" : "Submit nomination"));
+    const h = $("#submit-hint"); if (h) h.textContent = "Anonymous. The public review shows your text, not who you are.";
+  }
+
   function showDone(info, appeal) {
     $("#nom-form").hidden = true; $("#appeal-form").hidden = true;
     $("#done").hidden = false;
@@ -83,7 +123,8 @@
   if (params.has("appeal")) {
     document.title = "Appeal · Red & Black List";
     $("#page-title").textContent = "Appeal or correct an entry";
-    $("#page-lede").textContent = "Think an entry is wrong? Explain why and link your evidence. Upheld appeals get entries corrected or removed.";
+    $("#page-lede").textContent = "Think an entry is wrong? Explain why and link your evidence. Upheld appeals get entries corrected or removed." +
+      (ANON ? " No account needed." : "");
     $("#nom-form").hidden = true;
     const form = $("#appeal-form");
     form.hidden = false;
@@ -105,7 +146,12 @@
       ].every(Boolean);
       if (!ok) return $(".err:not(:empty)", form)?.scrollIntoView({ block: "center", behavior: "smooth" });
       const d = { entry: Number(sel.value), argument: form.argument.value.trim(), evidence: form.evidence.value.trim() };
-      showDone(openGitHub("appeal.yml", "appeal", `[Appeal] #${d.entry}`, appealText(d)), true);
+      if (ANON) {
+        await submitAnon($("button[type=submit]", form), "Submit appeal",
+          { type: "appeal", ...d, website: form.website.value }, true, $("#appeal-err"));
+      } else {
+        showDone(openGitHub("appeal.yml", "appeal", `[Appeal] #${d.entry}`, appealText(d)), true);
+      }
     });
     return;
   }
@@ -207,8 +253,8 @@
     updateNameHint();
   }).catch(() => {});
   function updateNameHint() {
-    const n = form.name.value.trim().toLowerCase();
-    const hit = n && known.find((e) => e.name.trim().toLowerCase() === n);
+    const n = window.RB_NAMEKEY(form.name.value);
+    const hit = n && known.find((e) => window.RB_NAMEKEY(e.name) === n);
     $("#name-hint").textContent = !hit ? "" :
       hit.list === currentList() || !currentList()
         ? `Already on the ${hit.list === "red" ? "Red" : "Black"} List. Your nomination will be added to that entry.`
@@ -275,7 +321,11 @@
       return $(".err:not(:empty)", form)?.closest(".step")?.scrollIntoView({ block: "start", behavior: "smooth" });
     }
     const title = `[${d.list === "red" ? "Red" : "Black"}] ${d.name}`.slice(0, 200);
-    showDone(openGitHub("nomination.yml", "nomination", title, nominationText(d)), false);
+    if (ANON) {
+      if (await submitAnon($("#submit"), "Submit nomination", { type: "nomination", ...d, website: form.website.value }, false, $("#submit-err"))) store.clear();
+    } else {
+      showDone(openGitHub("nomination.yml", "nomination", title, nominationText(d)), false);
+    }
   });
 
   // ---------- Init ----------

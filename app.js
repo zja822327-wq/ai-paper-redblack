@@ -46,7 +46,7 @@ function writeHash() {
 function groupByTarget(entries) {
   const map = new Map();
   for (const e of entries) {
-    const key = `${e.list}::${e.name.trim().toLowerCase()}`;
+    const key = `${e.list}::${window.RB_NAMEKEY(e.name)}`;
     if (!map.has(key)) map.set(key, { key, list: e.list, name: e.name, kind: e.kind, homepage: e.homepage, subs: [] });
     const g = map.get(key);
     if (!g.homepage && e.homepage) g.homepage = e.homepage;

@@ -89,8 +89,9 @@
         <span>This is based on public, verifiable material and is accurate to the best of my knowledge. It contains no personal attacks, private information, or rumors.</span>
       </label>
       <p class="err" data-for="pledge"></p>
+      <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
       <button type="submit" class="btn btn-primary btn-big" id="submit">Continue to GitHub →</button>
-      <p class="hint" style="text-align:center">Opens a pre-filled GitHub issue in a new tab. Your GitHub username will be shown on it.</p>
+      <p class="hint" id="submit-hint" style="text-align:center">Opens a pre-filled GitHub issue in a new tab. Your GitHub username will be shown on it.</p>
       <p class="err" id="submit-err"></p>
     </section>
   </form>
@@ -119,6 +120,7 @@
       <p class="err" data-for="evidence"></p>
     </section>
     <section class="step">
+      <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
       <button type="submit" class="btn btn-primary btn-big">Continue to GitHub →</button>
       <p class="err" id="appeal-err"></p>
     </section>
