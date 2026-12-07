@@ -249,3 +249,11 @@ details.evidence { max-width: 100%; }
   .seg label { flex: 1; text-align: center; }
   .seg span { padding: 9px 6px; }
 }
+
+/* ================= Entry pages ================= */
+.list-kicker { color: var(--accent); margin: 14px 0 0; }
+.entry-page { margin-top: 24px; }
+.entry-page .tags { margin-top: 0; }
+.entry-page .sub:first-of-type { border-top: 0; padding-top: 0; }
+.card-links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; margin-top: 2px; }
+.card-links a { color: var(--muted); }

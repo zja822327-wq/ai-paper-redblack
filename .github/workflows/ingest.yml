@@ -35,11 +35,14 @@ jobs:
       - name: Update data/entries.json
         run: node scripts/ingest.js
 
+      - name: Build lab pages and sitemap
+        run: python3 scripts/build_pages.py
+
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/entries.json
+          git add -A .
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "data: ${LABEL} ${ACTION} #${NUM}"
           git push

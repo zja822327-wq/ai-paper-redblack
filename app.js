@@ -96,7 +96,9 @@ function renderSub(s) {
 
 function renderCard(g, i) {
   const hp = safeUrl(g.homepage);
-  const name = hp ? `<a href="${esc(hp)}" target="_blank" rel="noopener nofollow">${esc(g.name)} ↗</a>` : esc(g.name);
+  const page = g.subs.find((x) => x.page)?.page || "";
+  const name = page ? `<a href="${esc(page)}">${esc(g.name)}</a>` : esc(g.name);
+  const links = [page && `<a href="${esc(page)}">Full page</a>`, hp && `<a href="${esc(hp)}" target="_blank" rel="noopener nofollow">Homepage ↗</a>`].filter(Boolean).join("");
   const open = state.expanded.has(g.key);
   const subs = open ? g.subs : g.subs.slice(0, SUBS_SHOWN);
   const hidden = g.subs.length - subs.length;
@@ -107,6 +109,7 @@ function renderCard(g, i) {
       <div class="card-title">
         <h3>${name}</h3>
         <div class="card-meta">${esc(KIND[g.kind] || "")} · ${n} nomination${n > 1 ? "s" : ""} · ${g.papers} paper${g.papers !== 1 ? "s" : ""} cited</div>
+        ${links ? `<div class="card-links">${links}</div>` : ""}
       </div>
     </div>
     <div class="tags">${g.cats.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}
