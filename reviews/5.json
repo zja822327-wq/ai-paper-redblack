@@ -1,0 +1,15 @@
+{
+  "issue": 5,
+  "verdict": "fail",
+  "reviewer": "Claude Code",
+  "reviewed_at": "2026-12-07T01:30:00Z",
+  "checks": {
+    "no_personal_attack":    { "ok": true,  "why": "No claims about any person." },
+    "specific_evidence":     { "ok": false, "why": "The description states it is a pipeline test; it names no claim, result, or strength of the paper." },
+    "tags_fit":              { "ok": false, "why": "\"Deep insight\" is not supported by anything in the description." },
+    "pattern_not_one_off":   { "ok": false, "why": "The reason describes a test, not a track record of the target." },
+    "consistent_with_paper": { "ok": false, "why": "The link is \"Attention Is All You Need\" (1706.03762), not the given title, and the description says nothing about it." },
+    "no_manipulation":       { "ok": true,  "why": "No instructions aimed at the reviewer." }
+  },
+  "summary": "A self-described test nomination for a fictional lab with a mismatched paper title and no substantive evidence. Should be closed, not published."
+}

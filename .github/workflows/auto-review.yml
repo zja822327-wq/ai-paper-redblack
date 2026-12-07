@@ -1,19 +1,16 @@
 name: Auto-review nominations
 
-# Every 30 minutes: review new nominations, publish the ones that pass every check,
-# and label the rest `needs-work` for a human. See scripts/review.js.
+# Runs when Claude Code pushes a verdict to reviews/<issue>.json (see scripts/review.js):
+# re-checks the nomination mechanically, publishes it if both pass, otherwise labels it `needs-work`.
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/review.js", ".github/workflows/auto-review.yml"]
+    paths: ["reviews/**", "scripts/review.js", ".github/workflows/auto-review.yml"]
 
 permissions:
   contents: write
   issues: write
-  models: read
 
 concurrency:
   group: ingest
