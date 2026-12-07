@@ -1,4 +1,4 @@
-# The Red & Black List
+# The AI Publication Red & Black List
 
 A community-curated, evidence-backed list of AI research groups: the ones worth reading, and the ones you can skip.
 A static site on GitHub Pages, plus a tiny Netlify Function for anonymous submissions. Both free.

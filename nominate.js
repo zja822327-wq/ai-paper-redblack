@@ -121,7 +121,7 @@
 
   // =================== Appeal mode ===================
   if (params.has("appeal")) {
-    document.title = "Appeal · Red & Black List";
+    document.title = "Appeal · The AI Publication Red & Black List";
     $("#page-title").textContent = "Appeal or correct an entry";
     $("#page-lede").textContent = "Think an entry is wrong? Explain why and link your evidence. Upheld appeals get entries corrected or removed." +
       (ANON ? " No account needed." : "");

@@ -29,6 +29,7 @@ a { color: inherit; }
 .kicker { margin: 0 0 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .masthead h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(36px, 7vw, 60px);
   line-height: 1.02; margin: 0 0 14px; letter-spacing: -.02em; }
+.title-lists { display: block; white-space: nowrap; }
 .ink-red { color: var(--red); }
 .ink-black { color: var(--ink); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
 .lede { font-size: 17px; color: var(--muted); max-width: 620px; margin: 0; }
@@ -137,7 +138,7 @@ h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 14px; }
   .more { min-height: 40px; }
   .cases a { display: block; padding: 2px 0; }
   .card h3 { font-size: 19px; }
-  .masthead h1 { font-size: 40px; }
+  .masthead h1 { font-size: 38px; }
   .btn { min-height: 42px; }
   .masthead { padding-top: 36px; }
   .switch { grid-template-columns: 1fr 1fr; gap: 8px; }
