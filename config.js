@@ -4,7 +4,7 @@ window.RB_CONFIG = {
   repo: "zja822327-wq/ai-paper-redblack",
   // Anonymous submission endpoint (Netlify function, see netlify/README.md).
   // Empty = the form falls back to opening a pre-filled GitHub issue under the nominator's account.
-  submitEndpoint: "",
+  submitEndpoint: "https://ai-paper-redblack.netlify.app/api/submit",
 };
 
 // Names that differ only in case, punctuation, or spacing count as the same target.
