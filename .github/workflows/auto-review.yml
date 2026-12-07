@@ -1,0 +1,49 @@
+name: Auto-review nominations
+
+# Every 30 minutes: review new nominations, publish the ones that pass every check,
+# and label the rest `needs-work` for a human. See scripts/review.js.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/review.js", ".github/workflows/auto-review.yml"]
+
+permissions:
+  contents: write
+  issues: write
+  models: read
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Review pending nominations
+        run: node scripts/review.js review
+
+      - name: Rebuild lab pages and sitemap
+        run: python3 scripts/build_pages.py
+
+      - name: Commit published entries
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data lab sitemap.xml
+          if git diff --cached --quiet; then echo "nothing published"; exit 0; fi
+          git commit -m "data: auto-approved nominations"
+          git push
+
+      - name: Comment, label, and close
+        run: node scripts/review.js finalize

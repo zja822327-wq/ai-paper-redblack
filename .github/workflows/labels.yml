@@ -26,3 +26,5 @@ jobs:
           mk approved    2da44e "Moderator: publish this nomination"
           mk contested   d4a72c "Moderator: show 'Under appeal' on the entry"
           mk removed     8c959f "Moderator: hide this entry from the site"
+          mk needs-work  d93f0b "Auto-review found problems; needs a human look"
+          mk auto-reviewed c5def5 "Checked by the auto-reviewer (remove to re-run)"

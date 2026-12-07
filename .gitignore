@@ -1,0 +1,4 @@
+review_state.json
+review_event_*.json
+ingest_error.txt
+.DS_Store
