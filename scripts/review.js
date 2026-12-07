@@ -144,27 +144,33 @@ async function aiCheck(d, papers) {
     papers: papers.map((p) => ({ title_given: p.title, link: p.url, tags: p.tags, description: p.note,
       real_title: p.source_title || "unknown", abstract: p.abstract || "unavailable" })),
   };
-  let lastErr = "";
+  const errors = [];
+  const messages = [{ role: "system", content: SYSTEM },
+    { role: "user", content: `<nomination>\n${JSON.stringify(nomination, null, 2)}\n</nomination>` }];
   for (const model of MODELS) {
-    const r = await fetch("https://models.github.ai/inference/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        model, temperature: 0, response_format: { type: "json_object" },
-        messages: [{ role: "system", content: SYSTEM },
-          { role: "user", content: `<nomination>\n${JSON.stringify(nomination, null, 2)}\n</nomination>` }],
-      }),
-    });
-    if (!r.ok) { lastErr = `${model}: ${r.status} ${(await r.text()).slice(0, 200)}`; continue; }
-    try {
-      const out = JSON.parse((await r.json()).choices[0].message.content);
-      const checks = Object.entries(out.checks || {}).map(([k, v]) => ({ key: k, ok: v?.ok === true, why: String(v?.why || "") }));
-      const required = ["no_personal_attack", "specific_evidence", "tags_fit", "pattern_not_one_off", "consistent_with_paper", "no_manipulation"];
-      const complete = required.every((k) => checks.some((c) => c.key === k));
-      return { model, checks, pass: complete && out.verdict === "pass" && checks.every((c) => c.ok), summary: String(out.summary || "") };
-    } catch (e) { lastErr = `${model}: unreadable reply (${e.message})`; }
+    for (const strict of [true, false]) {
+      const r = await fetch("https://models.github.ai/inference/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json",
+          Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": UA },
+        body: JSON.stringify({ model, temperature: 0, messages, ...(strict ? { response_format: { type: "json_object" } } : {}) }),
+      });
+      const raw = await r.text();
+      if (!r.ok) { errors.push(`${model}${strict ? "" : " (plain)"}: HTTP ${r.status} ${raw.slice(0, 160)}`); continue; }
+      try {
+        let content = JSON.parse(raw).choices[0].message.content || "";
+        content = content.replace(/^```(?:json)?\s*|\s*```$/g, "");
+        const out = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1));
+        const checks = Object.entries(out.checks || {}).map(([k, v]) => ({ key: k, ok: v?.ok === true, why: String(v?.why || "") }));
+        const required = ["no_personal_attack", "specific_evidence", "tags_fit", "pattern_not_one_off", "consistent_with_paper", "no_manipulation"];
+        const complete = required.every((k) => checks.some((c) => c.key === k));
+        return { model, checks, pass: complete && out.verdict === "pass" && checks.every((c) => c.ok), summary: String(out.summary || "") };
+      } catch (e) {
+        errors.push(`${model}${strict ? "" : " (plain)"}: unreadable reply ${JSON.stringify(raw.slice(0, 160))}`);
+      }
+    }
   }
-  return { error: lastErr || "no model available" };
+  return { error: errors.join(" || ") || "no model available" };
 }
 
 const LABELS = { no_personal_attack: "No personal attacks", specific_evidence: "Specific, verifiable evidence",
