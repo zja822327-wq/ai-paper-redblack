@@ -189,13 +189,17 @@ async function review() {
   const entries = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "entries.json"), "utf8"));
   const issues = (await gh(`/repos/${REPO}/issues?state=open&labels=submission,pending&per_page=50&sort=created&direction=asc`)) || [];
   const todo = issues.filter((i) => !i.pull_request && !i.labels.some((l) => l.name === "auto-reviewed")).slice(0, MAX_PER_RUN);
-  console.log(`${todo.length} nomination(s) to review`);
+  console.log(`::notice::${todo.length} nomination(s) to review`);
   const state = { results: [] };
   for (const issue of todo) {
     const d = readPayload(issue.body);
     const { checks, papers } = await ruleChecks(d, entries);
     const ai = await aiCheck(d, papers);
-    if (ai.error) { console.log(`#${issue.number}: AI check unavailable, will retry next run (${ai.error})`); continue; }
+    if (ai.error) {
+      // ::warning:: shows up as a public annotation on the run, so problems are visible without log access.
+      console.log(`::warning::#${issue.number}: AI check unavailable, will retry next run (${ai.error.replace(/[\r\n]+/g, " ")})`);
+      continue;
+    }
     let approved = checks.every((c) => c.ok) && ai.pass;
     if (approved) {
       const evPath = path.join(ROOT, `review_event_${issue.number}.json`);
@@ -209,7 +213,7 @@ async function review() {
         entries.splice(0, entries.length, ...JSON.parse(fs.readFileSync(path.join(ROOT, "data", "entries.json"), "utf8")));
       }
     }
-    console.log(`#${issue.number}: ${approved ? "approved" : "needs work"}`);
+    console.log(`::notice::#${issue.number}: ${approved ? "approved" : "needs work"}`);
     state.results.push({ number: issue.number, approved, body: report(checks, ai, approved) });
   }
   fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
