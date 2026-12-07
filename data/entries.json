@@ -1,5 +1,32 @@
 [
   {
+    "id": 3,
+    "list": "black",
+    "kind": "group",
+    "name": "Manling Li, Northwestern University",
+    "homepage": "https://limanling.github.io/",
+    "categories": [
+      "Overclaiming / hype"
+    ],
+    "reason": "Most papers from this group are stories and overclaims. No solid technical work. PR on X and XHS long before paper/code release.",
+    "cases": [
+      {
+        "title": "RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning",
+        "url": "https://arxiv.org/abs/2504.20073",
+        "tags": [
+          "Overclaiming / hype"
+        ],
+        "note": "PR on X months before the actual paper/codebase becomes available."
+      }
+    ],
+    "evidence": "",
+    "issue_url": "https://github.com/zja822327-wq/ai-paper-redblack/issues/3",
+    "submitted_at": "2026-12-07T00:18:17Z",
+    "approved_at": "2026-12-07T00:20:45.699Z",
+    "contested": false,
+    "page": "lab/black/manling-li-northwestern-university.html"
+  },
+  {
     "id": 4,
     "list": "red",
     "kind": "group",
