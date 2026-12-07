@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Turns a labeled nomination issue into / updates an entry in data/entries.json.
-//   label "approved"  -> read the nomination data and add (or replace) the entry
+//   label "approved"  -> read the nomination data and add (or replace) the entry;
+//                        removing "approved" deletes the entry
 //   label "contested" -> mark the entry as under appeal (unlabel clears it)
 //   label "removed"   -> hide the entry from the site (kept in JSON for the record)
 // Nomination issues come from the site's form via the nomination.yml issue template; the body
@@ -92,6 +93,10 @@ const idx = entries.findIndex((e) => e.id === issue.number);
 if (label.name === "approved" && action === "labeled") {
   const entry = buildEntry();
   if (idx >= 0) entries[idx] = { ...entry, removed: false }; else entries.push(entry);
+} else if (label.name === "approved" && action === "unlabeled") {
+  // Un-approving takes the entry off the site.
+  if (idx < 0) { console.log("No entry for this issue; nothing to do."); process.exit(0); }
+  entries.splice(idx, 1);
 } else if (label.name === "contested" || label.name === "removed") {
   if (idx < 0) { console.log("No entry for this issue; nothing to do."); process.exit(0); }
   entries[idx][label.name] = action === "labeled";
