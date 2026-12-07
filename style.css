@@ -111,7 +111,8 @@ details.evidence[open] summary { color: var(--ink); }
 .empty p { margin: 0 0 14px; }
 
 /* How / rules */
-.how, .rules { margin-top: 56px; }
+.how { margin-top: 32px; }
+.rules { margin-top: 56px; }
 h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 14px; }
 .steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid;
   grid-template-columns: repeat(3, 1fr); gap: 12px; }
